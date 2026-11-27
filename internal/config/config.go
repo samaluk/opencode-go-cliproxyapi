@@ -52,36 +52,38 @@ type RouteOverride struct {
 }
 
 type Config struct {
-	BaseURL          string
-	GeminiBaseURL    string
-	CatalogURL       string
-	CatalogFile      string
-	ModelPrefix      ModelPrefix
-	APIKeys          []APIKey
-	Catalog          Catalog
-	Protocols        Protocols
-	RouteOverrides   map[string]RouteOverride
-	AllowHTTP        bool
-	RequestTimeout   time.Duration
-	MaxResponseBytes int64
+	BaseURL           string
+	GeminiBaseURL     string
+	CatalogURL        string
+	CatalogFile       string
+	ModelPrefix       ModelPrefix
+	DisplayNamePrefix string
+	APIKeys           []APIKey
+	Catalog           Catalog
+	Protocols         Protocols
+	RouteOverrides    map[string]RouteOverride
+	AllowHTTP         bool
+	RequestTimeout    time.Duration
+	MaxResponseBytes  int64
 }
 
 // rawConfig mirrors the YAML shape; pointer fields distinguish "unset"
 // (apply default) from explicitly-set values including "" (validate as-is).
 // Unknown fields are ignored (host may pass extra keys).
 type rawConfig struct {
-	BaseURL          *string                  `yaml:"base-url"`
-	GeminiBaseURL    *string                  `yaml:"gemini-base-url"`
-	CatalogURL       *string                  `yaml:"catalog-url"`
-	CatalogFile      *string                  `yaml:"catalog-file"`
-	ModelPrefix      rawPrefix                `yaml:"model-prefix"`
-	APIKeys          []rawKey                 `yaml:"api-keys"`
-	Catalog          rawCatalog               `yaml:"catalog"`
-	Protocols        rawProtocols             `yaml:"protocols"`
-	RouteOverrides   map[string]RouteOverride `yaml:"route-overrides"`
-	AllowHTTP        bool                     `yaml:"allow-http"`
-	RequestTimeout   *string                  `yaml:"request-timeout"`
-	MaxResponseBytes *int64                   `yaml:"max-response-bytes"`
+	BaseURL           *string                  `yaml:"base-url"`
+	GeminiBaseURL     *string                  `yaml:"gemini-base-url"`
+	CatalogURL        *string                  `yaml:"catalog-url"`
+	CatalogFile       *string                  `yaml:"catalog-file"`
+	ModelPrefix       rawPrefix                `yaml:"model-prefix"`
+	DisplayNamePrefix string                   `yaml:"display-name-prefix"`
+	APIKeys           []rawKey                 `yaml:"api-keys"`
+	Catalog           rawCatalog               `yaml:"catalog"`
+	Protocols         rawProtocols             `yaml:"protocols"`
+	RouteOverrides    map[string]RouteOverride `yaml:"route-overrides"`
+	AllowHTTP         bool                     `yaml:"allow-http"`
+	RequestTimeout    *string                  `yaml:"request-timeout"`
+	MaxResponseBytes  *int64                   `yaml:"max-response-bytes"`
 }
 
 type rawPrefix struct {
@@ -145,7 +147,8 @@ func Load(yamlBytes []byte) (Config, error) {
 			Enabled: orDefault(raw.ModelPrefix.Enabled, true),
 			Value:   orDefault(raw.ModelPrefix.Value, DefaultModelPrefix),
 		},
-		APIKeys: keys,
+		DisplayNamePrefix: strings.TrimSpace(raw.DisplayNamePrefix),
+		APIKeys:           keys,
 		Catalog: Catalog{
 			RefreshInterval:       refreshInterval,
 			StaleWhileUnavailable: orDefault(raw.Catalog.StaleWhileUnavailable, true),

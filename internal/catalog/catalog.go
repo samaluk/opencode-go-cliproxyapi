@@ -341,6 +341,12 @@ func (m *Manager) swap(entries []rawModel, extraWarns ...string) {
 		if display == "" {
 			display = e.ID
 		}
+		if m.cfg.DisplayNamePrefix != "" {
+			prefix := m.cfg.DisplayNamePrefix + " · "
+			if !strings.HasPrefix(display, prefix) {
+				display = prefix + display
+			}
+		}
 		rec := ModelRecord{
 			PublicID:     config.PublicID(m.cfg, e.ID),
 			UpstreamID:   e.ID,

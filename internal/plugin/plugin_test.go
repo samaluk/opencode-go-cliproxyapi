@@ -430,7 +430,7 @@ func TestRegisterSuccessPublishesModels(t *testing.T) {
 		t.Fatalf("schema_version = %d, want %d", reg.SchemaVersion, pluginabi.SchemaVersion)
 	}
 	if reg.Metadata.Name != "opencode-go-cliproxyapi" || reg.Metadata.Version != pluginVersion ||
-		len(reg.Metadata.ConfigFields) != 10 {
+		len(reg.Metadata.ConfigFields) != 11 {
 		t.Fatalf("metadata wrong: %+v", reg.Metadata)
 	}
 	if !reg.Capabilities.ModelProvider || !reg.Capabilities.AuthProvider {
@@ -476,6 +476,35 @@ func TestRegisterSuccessPublishesModels(t *testing.T) {
 	}
 }
 
+func TestRegisterAppliesDisplayNamePrefix(t *testing.T) {
+	catalog := `{"data":[
+		{"id":"glm-5.3","display_name":"GLM 5.3"},
+		{"id":"minimax-m3"},
+		{"id":"gpt-5.6-luna","display_name":"P/GO · Luna"}
+	]}`
+	m, _ := newTestManager(catalogResponder(true, catalog))
+	t.Cleanup(func() { _, _ = m.HandleCall("plugin.shutdown", nil) })
+	yamlText := testValidYAML + "model-prefix:\n  value: personal/opencode-go\ndisplay-name-prefix: ' P/GO '\n"
+	mustHandle(t, m, "plugin.register", lifecycleRequestBody(yamlText))
+
+	want := map[string]string{
+		"personal/opencode-go/glm-5.3":      "P/GO · GLM 5.3",
+		"personal/opencode-go/minimax-m3":   "P/GO · minimax-m3",
+		"personal/opencode-go/gpt-5.6-luna": "P/GO · Luna",
+	}
+	for _, method := range []string{"model.static", "model.for_auth"} {
+		var response pluginapi.ModelResponse
+		decodeResult(t, mustHandle(t, m, method, []byte("{}")), &response)
+		got := make(map[string]string, len(response.Models))
+		for _, model := range response.Models {
+			got[model.ID] = model.DisplayName
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: labels = %v, want %v", method, got, want)
+		}
+	}
+}
+
 func TestRegistrationConfigFields(t *testing.T) {
 	m, _ := newTestManager(catalogResponder(true, testCatalogJSON))
 	t.Cleanup(func() { _, _ = m.HandleCall("plugin.shutdown", nil) })
@@ -495,6 +524,7 @@ func TestRegistrationConfigFields(t *testing.T) {
 		{"base-url", pluginapi.ConfigFieldTypeString},
 		{"catalog-url", pluginapi.ConfigFieldTypeString},
 		{"model-prefix", pluginapi.ConfigFieldTypeObject},
+		{"display-name-prefix", pluginapi.ConfigFieldTypeString},
 		{"catalog", pluginapi.ConfigFieldTypeObject},
 		{"protocols", pluginapi.ConfigFieldTypeObject},
 		{"route-overrides", pluginapi.ConfigFieldTypeObject},

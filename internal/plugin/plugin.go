@@ -211,6 +211,11 @@ func pluginConfigFields() []pluginapi.ConfigField {
 			Description: "Client-facing model ID prefix configuration (`enabled: bool`, `value: string`).",
 		},
 		{
+			Name:        "display-name-prefix",
+			Type:        pluginapi.ConfigFieldTypeString,
+			Description: "Optional model label prefix, followed by a middle dot separator.",
+		},
+		{
 			Name:        "catalog",
 			Type:        pluginapi.ConfigFieldTypeObject,
 			Description: "Catalog discovery settings (`refresh-interval: string`, `stale-while-unavailable: bool`).",

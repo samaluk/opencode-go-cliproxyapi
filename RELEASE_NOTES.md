@@ -4,6 +4,9 @@ Local contributions retain catalog-file loading, explicit effort metadata, harne
 
 ### Features
 
+- Add an optional `display-name-prefix` for catalog labels without changing
+  model IDs or routes.
+
 - Support native Gemini models such as Gemini 4 Argon through OpenCode Go's
   Google endpoint. Chat Completions, Messages and Responses clients can use
   text, images, function calls and tool-result continuations, in streaming or
